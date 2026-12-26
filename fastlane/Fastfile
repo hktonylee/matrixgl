@@ -1,0 +1,23 @@
+require "fileutils"
+
+opt_out_usage
+
+desc "Build and sign matrixgl.saver with Apple Development"
+lane :build do
+  ENV["DEVELOPER_DIR"] ||= "/Applications/Xcode.app/Contents/Developer"
+  Dir.chdir(File.expand_path("..", __dir__)) do
+    sh("xcodebuild", "-project", "macsrc/matrixgl.xcodeproj",
+       "-target", "matrixgl", "-configuration", "Deployment", "-sdk", "macosx",
+       "ARCHS=$(ARCHS_STANDARD)", "GCC_VERSION=com.apple.compilers.llvm.clang.1_0",
+       "GCC_ENABLE_OBJC_GC=unsupported", "MACOSX_DEPLOYMENT_TARGET=12.0",
+       "PRODUCT_BUNDLE_IDENTIFIER=ru.zolotov.alex.matrixgl",
+       "CONFIGURATION_BUILD_DIR=#{Dir.pwd}/build/mac",
+       "CODE_SIGN_IDENTITY=Apple Development")
+
+    saver = "build/mac/matrixgl.saver"
+    sh("codesign", "--verify", "--strict", saver)
+    FileUtils.mkdir_p("dist/macos")
+    FileUtils.ln_s(saver, "dist/macos", relative: true, force: true)
+    sh("swift", "macsrc/TestSaver.swift", "dist/macos/matrixgl.saver")
+  end
+end

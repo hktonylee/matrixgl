@@ -32,3 +32,8 @@ docs/*.dvi
 docs/version.texi
 *.o
 bug_report
+
+/.worktrees/
+/dist/
+/fastlane/report.xml
+/fastlane/README.md
